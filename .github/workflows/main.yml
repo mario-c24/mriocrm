@@ -1,0 +1,73 @@
+name: Build MiCRM (Windows)
+
+on:
+  workflow_dispatch: {}
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write   # solo se usa para adjuntar el instalador a una Release cuando subes una etiqueta v*
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Localizar el proyecto
+        id: dir
+        run: |
+          if [ -f package.json ]; then echo "dir=." >> "$GITHUB_OUTPUT"
+          elif [ -f micrm/package.json ]; then echo "dir=micrm" >> "$GITHUB_OUTPUT"
+          else echo "No encuentro package.json. Contenido de la raíz del repositorio:"; ls -la; exit 1; fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Caché de Electron y electron-builder
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/AppData/Local/electron/Cache
+            ~/AppData/Local/electron-builder/Cache
+          key: electron-${{ runner.os }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: electron-${{ runner.os }}-
+
+      - name: Instalar dependencias
+        working-directory: ${{ steps.dir.outputs.dir }}
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Pruebas
+        working-directory: ${{ steps.dir.outputs.dir }}
+        run: npm test
+
+      - name: Compilar interfaz y proceso principal
+        working-directory: ${{ steps.dir.outputs.dir }}
+        run: npm run build
+
+      - name: Crear instalador (NSIS)
+        working-directory: ${{ steps.dir.outputs.dir }}
+        run: npx electron-builder --win nsis --publish never
+
+      - name: Subir instalador
+        uses: actions/upload-artifact@v4
+        with:
+          name: MiCRM-Setup
+          path: ${{ steps.dir.outputs.dir }}/release/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Adjuntar a la Release (solo con etiqueta v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.dir.outputs.dir }}/release/*.exe
