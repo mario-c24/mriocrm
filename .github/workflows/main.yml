@@ -25,9 +25,9 @@ jobs:
       - name: Localizar el proyecto
         id: dir
         run: |
-          if [ -f package.json ]; then echo "dir=." >> "$GITHUB_OUTPUT"
-          elif [ -f micrm/package.json ]; then echo "dir=micrm" >> "$GITHUB_OUTPUT"
-          else echo "No encuentro package.json. Contenido de la raíz del repositorio:"; ls -la; exit 1; fi
+          f=$(find . -maxdepth 4 -name package.json -not -path "*/node_modules/*" | sort | head -n 1)
+          if [ -z "$f" ]; then echo "No encuentro package.json. Contenido del repositorio:"; find . -maxdepth 3 -not -path "./.git/*" | head -50; exit 1; fi
+          d=$(dirname "$f"); echo "Proyecto encontrado en: $d"; echo "dir=$d" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v4
         with:
