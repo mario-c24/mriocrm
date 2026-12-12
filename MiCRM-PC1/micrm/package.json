@@ -1,0 +1,107 @@
+{
+  "name": "micrm",
+  "productName": "MiCRM",
+  "version": "0.1.0",
+  "description": "MiCRM — plataforma empresarial de escritorio",
+  "author": "Mario. A. L. Crea",
+  "main": "dist-electron/main/main.js",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "vite",
+    "build:ui": "vite build",
+    "build:main": "tsc -p tsconfig.main.json",
+    "build": "npm run build:ui && npm run build:main",
+    "start": "npm run build && electron .",
+    "test": "vitest run",
+    "dist": "npm run build && electron-builder --win nsis",
+    "android:sync": "npm run build:ui && cap sync android",
+    "test:e2e": "npm run build && node e2e/ui.e2e.cjs"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^8.7.1",
+    "@capacitor/core": "^9.2.0",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "framer-motion": "^15.0.2",
+    "lucide-react": "^1.91.0",
+    "playwright-core": "^1.66.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "build": {
+    "appId": "com.marioalcrea.micrm",
+    "productName": "MiCRM",
+    "copyright": "Mario. A. L. Crea",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist-electron/**",
+      "dist-ui/**",
+      "package.json",
+      "build/icon.png",
+      "!**/*.map",
+      "!**/*.md",
+      "!**/*.ts",
+      "!**/test/**",
+      "!**/tests/**",
+      "!node_modules/better-sqlite3/{deps,src,build}/**",
+      "!node_modules/better-sqlite3/prebuilds/{linux*,darwin*,win32-arm64*}/**",
+      "!node_modules/better-sqlite3/prebuilds/*{linux,darwin}*",
+      "!node_modules/better-sqlite3/prebuilds/*arm64*",
+      "!node_modules/node-addon-api/**"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "**/*.node"
+    ],
+    "compression": "maximum",
+    "electronLanguages": [
+      "es",
+      "en-US"
+    ],
+    "npmRebuild": false,
+    "nodeGypRebuild": false,
+    "buildDependenciesFromSource": false,
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "target": "dir"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MiCRM",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "MiCRM-Setup-${version}.${ext}",
+      "differentialPackage": false
+    }
+  }
+}
